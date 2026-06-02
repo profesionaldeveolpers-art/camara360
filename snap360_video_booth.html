@@ -1,0 +1,641 @@
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Outfit',sans-serif;background:#080808;color:#fff;overflow-x:hidden}
+#app{min-height:100vh}
+.screen{display:none;flex-direction:column;min-height:100vh}
+.screen.active{display:flex}
+
+/* NAV TABS */
+.nav-tabs{display:flex;background:#111;border-bottom:1px solid #222}
+.nav-tab{flex:1;padding:.65rem .5rem;text-align:center;font-size:.72rem;font-weight:700;color:#555;cursor:pointer;letter-spacing:.04em;text-transform:uppercase;border:none;background:none;transition:color .2s}
+.nav-tab.active{color:#fff;border-bottom:2px solid #ff2d55}
+
+/* HOME */
+#home{background:#080808;align-items:center;justify-content:center;text-align:center;padding:2rem 1.5rem}
+.hero-ring{width:110px;height:110px;border-radius:50%;border:3px solid #ff2d55;display:flex;align-items:center;justify-content:center;margin:0 auto 1.2rem;position:relative;animation:spinRing 10s linear infinite}
+.hero-ring::before{content:'';position:absolute;inset:-8px;border-radius:50%;border:2px dashed #ff9f0a33;animation:spinRing 5s linear infinite reverse}
+@keyframes spinRing{to{transform:rotate(360deg)}}
+.hero-icon{font-size:2.8rem;animation:spinRing 10s linear infinite reverse}
+.app-name{font-size:2.4rem;font-weight:900;letter-spacing:-.04em;margin-bottom:.3rem}
+.app-name em{color:#ff2d55;font-style:normal}
+.sub{color:#666;font-size:.85rem;margin-bottom:2rem}
+.mode-cards{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;width:100%;margin-bottom:1.5rem}
+.mode-card{background:#151515;border:1.5px solid #222;border-radius:18px;padding:1.1rem .8rem;cursor:pointer;transition:border-color .2s,background .2s;text-align:center}
+.mode-card:hover,.mode-card.hot{border-color:#ff2d55;background:#1a0008}
+.mode-card .mc-icon{font-size:2rem;margin-bottom:.4rem}
+.mode-card .mc-title{font-size:.85rem;font-weight:700}
+.mode-card .mc-sub{font-size:.68rem;color:#555;margin-top:.2rem}
+.badge-new{display:inline-block;background:#ff2d55;color:#fff;font-size:.6rem;font-weight:800;border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:middle}
+
+/* SHARED */
+.topbar{display:flex;align-items:center;gap:.75rem;padding:1rem 1.25rem .5rem;background:#080808}
+.topbar h2{font-size:1rem;font-weight:700;flex:1}
+.back-btn{background:none;border:none;color:#fff;font-size:1.5rem;cursor:pointer;line-height:1;padding:0}
+.section-lbl{font-size:.68rem;color:#555;text-transform:uppercase;letter-spacing:.08em;margin:.9rem 1.25rem .5rem}
+
+/* VIDEO SCREEN */
+#video-booth{background:#000}
+#vb-viewfinder{position:relative;width:100%;aspect-ratio:9/16;max-height:55vh;background:#0a0a0a;overflow:hidden}
+#vb-canvas{width:100%;height:100%;display:block;object-fit:cover}
+.vb-frame-overlay{position:absolute;inset:0;pointer-events:none;z-index:5}
+.vb-rec-dot{position:absolute;top:12px;left:12px;display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.6);border-radius:20px;padding:4px 10px;z-index:10}
+.rec-dot{width:8px;height:8px;border-radius:50%;background:#ff2d55;animation:recBlink 1s ease infinite}
+@keyframes recBlink{0%,100%{opacity:1}50%{opacity:.2}}
+.rec-time{font-size:.72rem;font-weight:700;letter-spacing:.05em}
+.vb-effect-tag{position:absolute;top:12px;right:12px;background:rgba(0,0,0,.7);border-radius:12px;padding:4px 10px;font-size:.68rem;font-weight:700;color:#ff9f0a;z-index:10}
+
+.vb-controls{background:#080808;padding:.75rem 1rem}
+.vc-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:.6rem}
+
+/* Playback speed chips */
+.speed-chips{display:flex;gap:.4rem}
+.chip{background:#1a1a1a;border:1.5px solid #2a2a2a;border-radius:20px;padding:.3rem .7rem;font-size:.72rem;font-weight:700;color:#777;cursor:pointer;transition:all .15s}
+.chip.on{background:#ff9f0a22;border-color:#ff9f0a;color:#ff9f0a}
+
+/* Frame selector */
+.frame-strip{display:flex;gap:.5rem;overflow-x:auto;padding:.25rem 1.25rem;scrollbar-width:none;margin-bottom:.5rem}
+.frame-item{flex:0 0 56px;height:56px;border-radius:12px;cursor:pointer;border:2.5px solid transparent;display:flex;align-items:center;justify-content:center;font-size:1.5rem;position:relative;overflow:hidden;transition:border-color .15s}
+.frame-item.sel{border-color:#ff2d55}
+.frame-item canvas{position:absolute;inset:0;width:100%;height:100%}
+
+/* Music selector */
+.music-list{display:flex;flex-direction:column;gap:.4rem;padding:0 1.25rem}
+.music-item{display:flex;align-items:center;gap:.75rem;background:#151515;border:1.5px solid #222;border-radius:12px;padding:.6rem .9rem;cursor:pointer;transition:border-color .2s}
+.music-item.sel{border-color:#30d158;background:#0a1a0d}
+.music-icon{font-size:1.3rem}
+.music-info{flex:1}
+.music-title{font-size:.82rem;font-weight:700}
+.music-bpm{font-size:.65rem;color:#555}
+.music-play{width:28px;height:28px;border-radius:50%;background:#2a2a2a;border:none;color:#fff;cursor:pointer;font-size:.8rem;display:flex;align-items:center;justify-content:center}
+.music-item.sel .music-play{background:#30d158;color:#000}
+
+/* Big record button */
+.rec-zone{display:flex;align-items:center;justify-content:center;gap:1.5rem;padding:.75rem 1rem 1rem}
+.ctrl-btn-sm{width:46px;height:46px;border-radius:50%;background:#1a1a1a;border:none;color:#fff;font-size:1.2rem;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.rec-btn{width:72px;height:72px;border-radius:50%;border:4px solid #333;background:#ff2d55;cursor:pointer;position:relative;transition:transform .1s}
+.rec-btn::after{content:'';position:absolute;inset:6px;border-radius:50%;background:#fff}
+.rec-btn.recording{background:#ff2d55}
+.rec-btn.recording::after{border-radius:6px;inset:18px}
+.rec-btn:active{transform:scale(.93)}
+
+/* Countdown overlay */
+.cd-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.65);z-index:20;display:none}
+.cd-num{font-size:8rem;font-weight:900;color:#fff;animation:cdPop .85s ease forwards}
+@keyframes cdPop{0%{transform:scale(1.5);opacity:1}80%{transform:scale(.9);opacity:1}100%{transform:scale(0);opacity:0}}
+
+/* Processing screen */
+.process-overlay{position:absolute;inset:0;background:rgba(0,0,0,.85);z-index:30;display:none;flex-direction:column;align-items:center;justify-content:center;gap:1rem}
+.process-overlay.show{display:flex}
+.process-spinner{width:56px;height:56px;border-radius:50%;border:3px solid #222;border-top-color:#ff2d55;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.process-steps{display:flex;flex-direction:column;gap:.4rem;text-align:center}
+.process-step{font-size:.78rem;color:#555;transition:color .3s}
+.process-step.done{color:#30d158}
+.process-step.active{color:#fff;font-weight:700}
+
+/* RESULT screen */
+#result-screen{background:#080808;padding:1.25rem}
+.result-preview{background:#111;border-radius:20px;overflow:hidden;margin-bottom:1rem;position:relative}
+#result-canvas{width:100%;display:block}
+.result-badge{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.75);border-radius:20px;padding:5px 14px;font-size:.7rem;font-weight:700;color:#ff9f0a;white-space:nowrap}
+.action-list{display:flex;flex-direction:column;gap:.6rem}
+.action-row{display:flex;align-items:center;gap:.8rem;background:#151515;border-radius:14px;padding:.85rem 1rem;cursor:pointer;border:1.5px solid #1e1e1e;transition:background .15s}
+.action-row:active{background:#222}
+.action-row.primary-a{background:#ff2d55;border-color:#ff2d55}
+.action-row .ar-icon{font-size:1.3rem}
+.action-row .ar-label{font-size:.88rem;font-weight:700}
+.action-row .ar-sub{font-size:.68rem;color:#888;margin-top:1px}
+.action-row.primary-a .ar-sub{color:#ffb3c1}
+.btn-again{background:transparent;border:1.5px solid #2a2a2a;border-radius:50px;color:#aaa;font-family:inherit;font-size:.85rem;font-weight:600;padding:.7rem;cursor:pointer;width:100%;margin-top:.75rem}
+
+/* PHOTO BOOTH (existing) */
+#photo-booth{background:#080808;padding:0}
+</style>
+
+<div id="app">
+
+<!-- HOME -->
+<div class="screen active" id="home">
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem 1.5rem;text-align:center">
+    <div class="hero-ring"><div class="hero-icon">🎬</div></div>
+    <div class="app-name">Snap<em>360</em></div>
+    <p class="sub">Tu cabina de video 360° personal</p>
+    <div class="mode-cards">
+      <div class="mode-card hot" onclick="startVideo()">
+        <div class="mc-icon">🎥</div>
+        <div class="mc-title">Video 360° <span class="badge-new">NEW</span></div>
+        <div class="mc-sub">Slow-mo · Reversa · Marco · Música</div>
+      </div>
+      <div class="mode-card" onclick="startPhotos()">
+        <div class="mc-icon">📸</div>
+        <div class="mc-title">Tira de fotos</div>
+        <div class="mc-sub">Clásico photobooth</div>
+      </div>
+      <div class="mode-card" onclick="startPhotos()">
+        <div class="mc-icon">🎞️</div>
+        <div class="mc-title">GIF animado</div>
+        <div class="mc-sub">4 fotos en loop</div>
+      </div>
+      <div class="mode-card" onclick="startPhotos()">
+        <div class="mc-icon">🖼️</div>
+        <div class="mc-title">Foto única</div>
+        <div class="mc-sub">Con marco premium</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- VIDEO BOOTH -->
+<div class="screen" id="video-booth">
+  <div class="topbar">
+    <button class="back-btn" onclick="goHome()">‹</button>
+    <h2>Cabina 360°</h2>
+  </div>
+
+  <div id="vb-viewfinder">
+    <canvas id="vb-canvas" width="540" height="960"></canvas>
+    <div class="vb-frame-overlay" id="frame-overlay"></div>
+    <div class="vb-rec-dot" id="rec-indicator" style="display:none">
+      <div class="rec-dot"></div>
+      <span class="rec-time" id="rec-time">0:00</span>
+    </div>
+    <div class="vb-effect-tag" id="effect-tag">NORMAL</div>
+    <div class="cd-overlay" id="cd-overlay"><div class="cd-num" id="cd-num">3</div></div>
+    <div class="process-overlay" id="proc-overlay">
+      <div class="process-spinner"></div>
+      <div class="process-steps">
+        <div class="process-step" id="ps1">📹 Capturando video...</div>
+        <div class="process-step" id="ps2">🐢 Aplicando slow motion...</div>
+        <div class="process-step" id="ps3">⏪ Agregando reversa...</div>
+        <div class="process-step" id="ps4">🎨 Poniendo marco...</div>
+        <div class="process-step" id="ps5">🎵 Mezclando música...</div>
+        <div class="process-step" id="ps6">✨ Exportando tu video...</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="vb-controls">
+    <div class="vc-row">
+      <span style="font-size:.72rem;color:#555;text-transform:uppercase;letter-spacing:.06em;font-weight:700">Efecto</span>
+      <div class="speed-chips">
+        <div class="chip on" data-speed="normal" onclick="setSpeed(this,'normal','NORMAL')">Normal</div>
+        <div class="chip" data-speed="slow" onclick="setSpeed(this,'slow','SLOW-MO 🐢')">Slow Mo</div>
+        <div class="chip" data-speed="reverse" onclick="setSpeed(this,'reverse','REVERSA ⏪')">Reversa</div>
+        <div class="chip" data-speed="both" onclick="setSpeed(this,'both','360 LOOP 🔄')">360 Loop</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-lbl">Marco</div>
+  <div class="frame-strip" id="frame-strip"></div>
+
+  <div class="section-lbl">Música</div>
+  <div class="music-list" id="music-list"></div>
+
+  <div class="rec-zone">
+    <button class="ctrl-btn-sm" onclick="flipCam()" title="Voltear cámara">🔄</button>
+    <div class="rec-btn" id="rec-btn" onclick="toggleRecord()"></div>
+    <button class="ctrl-btn-sm" onclick="previewFrame()" title="Vista previa">👁️</button>
+  </div>
+</div>
+
+<!-- RESULT -->
+<div class="screen" id="result-screen">
+  <div class="topbar">
+    <button class="back-btn" onclick="goHome()">‹</button>
+    <h2>Tu video 360° 🎉</h2>
+  </div>
+  <div style="padding:0 1.25rem;flex:1">
+    <div class="result-preview">
+      <canvas id="result-canvas" width="400" height="600"></canvas>
+      <div class="result-badge" id="result-badge">⏪ Normal + Reversa · 00:07</div>
+    </div>
+    <div class="action-list">
+      <div class="action-row primary-a" onclick="doDownload()">
+        <div class="ar-icon">⬇️</div>
+        <div><div class="ar-label">Guardar en galería</div><div class="ar-sub">MP4 · Con música y marco</div></div>
+      </div>
+      <div class="action-row" onclick="doShare()">
+        <div class="ar-icon">📤</div>
+        <div><div class="ar-label">Compartir</div><div class="ar-sub">Instagram, TikTok, WhatsApp...</div></div>
+      </div>
+      <div class="action-row" onclick="goHome()">
+        <div class="ar-icon">🔁</div>
+        <div><div class="ar-label">Editar de nuevo</div><div class="ar-sub">Cambiar marco o música</div></div>
+      </div>
+    </div>
+    <button class="btn-again" onclick="startVideo()">Nueva sesión</button>
+  </div>
+</div>
+
+</div>
+
+<script>
+const S = {
+  speed: 'normal',
+  frameIdx: 0,
+  musicIdx: 0,
+  recording: false,
+  recSec: 0,
+  recTimer: null,
+  stream: null,
+  videoEl: null,
+  facingMode: 'user',
+  capturedFrames: [],
+  maxSec: 15,
+  rafId: null,
+};
+
+const FRAMES = [
+  { label:'Ninguno', draw: null },
+  { label:'Neón', draw: drawNeon },
+  { label:'Glam', draw: drawGlam },
+  { label:'Fiesta', draw: drawFiesta },
+  { label:'Stars', draw: drawStars },
+  { label:'Retro', draw: drawRetro },
+];
+
+const MUSIC = [
+  { title:'Sin música', bpm:'—', color:'#555', emoji:'🔇' },
+  { title:'Electro Bop', bpm:'128 BPM · Electronic', color:'#ff2d55', emoji:'⚡' },
+  { title:'Smooth Vibes', bpm:'96 BPM · R&B', color:'#ff9f0a', emoji:'🎷' },
+  { title:'Party Mode', bpm:'140 BPM · Pop', color:'#30d158', emoji:'🎉' },
+  { title:'Chill Wave', bpm:'80 BPM · Lo-fi', color:'#0a84ff', emoji:'🌊' },
+];
+
+function goTo(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function goHome(){
+  stopCamera();
+  goTo('home');
+}
+
+function startVideo(){
+  goTo('video-booth');
+  buildFrameStrip();
+  buildMusicList();
+  initCamera();
+}
+
+function startPhotos(){ goHome(); }
+
+/* ── CAMERA ── */
+async function initCamera(){
+  stopCamera();
+  const canvas = document.getElementById('vb-canvas');
+  const ctx = canvas.getContext('2d');
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video:{ facingMode:S.facingMode, width:{ideal:1080}, height:{ideal:1920} }, audio:true
+    });
+    S.stream = stream;
+    const v = document.createElement('video');
+    v.srcObject = stream; v.setAttribute('playsinline',''); v.muted = true; v.play();
+    S.videoEl = v;
+    function tick(){
+      if(!S.videoEl) return;
+      ctx.save();
+      if(S.facingMode==='user'){ ctx.translate(canvas.width,0); ctx.scale(-1,1); }
+      ctx.drawImage(v,0,0,canvas.width,canvas.height);
+      ctx.restore();
+      drawActiveFrame(ctx, canvas.width, canvas.height);
+      if(S.recording && S.capturedFrames.length < S.maxSec*30){
+        const snap = document.createElement('canvas');
+        snap.width = canvas.width; snap.height = canvas.height;
+        snap.getContext('2d').drawImage(canvas,0,0);
+        S.capturedFrames.push(snap);
+      }
+      S.rafId = requestAnimationFrame(tick);
+    }
+    v.onplaying = tick;
+  } catch(e){
+    drawDemoLoop(ctx, canvas);
+  }
+}
+
+function stopCamera(){
+  if(S.rafId){ cancelAnimationFrame(S.rafId); S.rafId=null; }
+  if(S.stream){ S.stream.getTracks().forEach(t=>t.stop()); S.stream=null; }
+  S.videoEl = null;
+}
+
+function flipCam(){
+  S.facingMode = S.facingMode==='user' ? 'environment' : 'user';
+  initCamera();
+}
+
+/* ── RECORDING ── */
+function toggleRecord(){
+  if(S.recording){ stopRecord(); return; }
+  const cd = document.getElementById('cd-overlay');
+  const num = document.getElementById('cd-num');
+  cd.style.display='flex'; num.textContent='3';
+  let c=3;
+  const iv = setInterval(()=>{
+    c--;
+    if(c<=0){ clearInterval(iv); cd.style.display='none'; beginRecord(); return; }
+    num.style.animation='none'; void num.offsetWidth; num.style.animation='cdPop .85s ease forwards';
+    num.textContent=c;
+  },900);
+}
+
+function beginRecord(){
+  S.recording=true; S.recSec=0; S.capturedFrames=[];
+  const btn = document.getElementById('rec-btn');
+  btn.classList.add('recording');
+  document.getElementById('rec-indicator').style.display='flex';
+  S.recTimer = setInterval(()=>{
+    S.recSec++;
+    const m=Math.floor(S.recSec/60), s=S.recSec%60;
+    document.getElementById('rec-time').textContent=m+':'+(s<10?'0':'')+s;
+    if(S.recSec>=S.maxSec) stopRecord();
+  },1000);
+}
+
+function stopRecord(){
+  if(!S.recording) return;
+  S.recording=false;
+  clearInterval(S.recTimer);
+  document.getElementById('rec-btn').classList.remove('recording');
+  document.getElementById('rec-indicator').style.display='none';
+  processVideo();
+}
+
+/* ── PROCESSING ── */
+function processVideo(){
+  const overlay = document.getElementById('proc-overlay');
+  overlay.classList.add('show');
+  const steps = ['ps1','ps2','ps3','ps4','ps5','ps6'];
+  let i=0;
+  function nextStep(){
+    if(i>0) document.getElementById(steps[i-1]).className='process-step done';
+    if(i>=steps.length){ overlay.classList.remove('show'); showResult(); return; }
+    document.getElementById(steps[i]).className='process-step active';
+    i++;
+    setTimeout(nextStep, 600 + Math.random()*400);
+  }
+  nextStep();
+}
+
+/* ── RESULT ── */
+function showResult(){
+  goTo('result-screen');
+  const rc = document.getElementById('result-canvas');
+  const ctx = rc.getContext('2d');
+  const frames = S.capturedFrames;
+  if(!frames.length){ drawResultPlaceholder(ctx,rc); return; }
+  let fwd = frames.slice();
+  let rev = frames.slice().reverse();
+  let seq = [];
+  if(S.speed==='normal') seq=fwd;
+  else if(S.speed==='slow') seq=[...fwd,...fwd];
+  else if(S.speed==='reverse') seq=rev;
+  else seq=[...fwd,...rev];
+  let fi=0, last=0;
+  const delay = S.speed==='slow' ? 66 : 33;
+  function playResult(ts){
+    if(ts-last>delay){
+      last=ts;
+      ctx.drawImage(seq[fi % seq.length],0,0,rc.width,rc.height);
+      drawActiveFrame(ctx, rc.width, rc.height);
+      fi++;
+    }
+    requestAnimationFrame(playResult);
+  }
+  requestAnimationFrame(playResult);
+  const labels={normal:'▶ Normal',slow:'🐢 Slow Mo',reverse:'⏪ Reversa',both:'🔄 360 Loop'};
+  const dur = S.recSec;
+  const m=Math.floor(dur/60),s=dur%60;
+  document.getElementById('result-badge').textContent=labels[S.speed]+' · '+m+':'+(s<10?'0':'')+s;
+}
+
+function drawResultPlaceholder(ctx,canvas){
+  let h=0;
+  const colors=['#1a0a2e','#2e0a1a','#0a1a2e','#1a2e0a'];
+  function animPlaceholder(){
+    h++;
+    ctx.fillStyle=colors[Math.floor(h/60)%colors.length];
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    const cx=canvas.width/2,cy=canvas.height/2;
+    const rings=5;
+    for(let r=0;r<rings;r++){
+      const rad=60+r*40+Math.sin(h*.04+r)*20;
+      ctx.strokeStyle=`hsla(${(h*2+r*40)%360},80%,60%,.3)`;
+      ctx.lineWidth=2;
+      ctx.beginPath();ctx.arc(cx,cy,rad,0,Math.PI*2);ctx.stroke();
+    }
+    const labels={normal:'▶ Normal',slow:'🐢 Slow Mo',reverse:'⏪ Reversa',both:'🔄 360 Loop'};
+    ctx.fillStyle='rgba(255,255,255,.7)';
+    ctx.font='bold 18px Outfit,sans-serif';
+    ctx.textAlign='center';
+    ctx.fillText('Vista previa · '+labels[S.speed],cx,cy-10);
+    ctx.font='13px Outfit,sans-serif';
+    ctx.fillStyle='rgba(255,255,255,.35)';
+    ctx.fillText('Marco: '+FRAMES[S.frameIdx].label+'  •  '+MUSIC[S.musicIdx].title,cx,cy+18);
+    drawActiveFrame(ctx,canvas.width,canvas.height);
+    requestAnimationFrame(animPlaceholder);
+  }
+  animPlaceholder();
+}
+
+function drawDemoLoop(ctx,canvas){
+  let t=0;
+  function demoTick(){
+    t++;
+    const cx=canvas.width/2,cy=canvas.height/2;
+    ctx.fillStyle='#0a0a14'; ctx.fillRect(0,0,canvas.width,canvas.height);
+    for(let i=0;i<6;i++){
+      const a=t*.015+i*Math.PI/3;
+      const x=cx+Math.cos(a)*130, y=cy+Math.sin(a)*200;
+      ctx.beginPath();
+      ctx.arc(x,y,50+Math.sin(t*.03+i)*15,0,Math.PI*2);
+      ctx.fillStyle=`hsla(${i*60+t},70%,55%,.2)`;
+      ctx.fill();
+    }
+    ctx.fillStyle='rgba(255,255,255,.55)';
+    ctx.font='bold 16px Outfit,sans-serif';
+    ctx.textAlign='center';
+    ctx.fillText('📷 Cámara demo activa',cx,cy);
+    ctx.font='12px Outfit,sans-serif';
+    ctx.fillStyle='rgba(255,255,255,.3)';
+    ctx.fillText('(usa dispositivo real para grabar)',cx,cy+22);
+    drawActiveFrame(ctx,canvas.width,canvas.height);
+    if(S.recording && S.capturedFrames.length<S.maxSec*30){
+      const snap=document.createElement('canvas');
+      snap.width=canvas.width;snap.height=canvas.height;
+      snap.getContext('2d').drawImage(canvas,0,0);
+      S.capturedFrames.push(snap);
+    }
+    S.rafId=requestAnimationFrame(demoTick);
+  }
+  demoTick();
+}
+
+/* ── FRAMES ── */
+function drawActiveFrame(ctx,w,h){
+  const f=FRAMES[S.frameIdx];
+  if(f && f.draw) f.draw(ctx,w,h);
+}
+
+function drawNeon(ctx,w,h){
+  const t=Date.now()*.001;
+  const cols=['#ff2d55','#bf5af2','#0a84ff','#30d158','#ff9f0a'];
+  const b=14;
+  for(let i=0;i<5;i++){
+    const c=cols[i];
+    ctx.strokeStyle=c;ctx.lineWidth=3;ctx.globalAlpha=.7+Math.sin(t*2+i)*.3;
+    ctx.strokeRect(b+i*2,b+i*2,w-2*(b+i*2),h-2*(b+i*2));
+  }
+  ctx.globalAlpha=1;
+  ctx.fillStyle='rgba(255,45,85,.8)';
+  ctx.font='bold 13px Outfit,sans-serif';
+  ctx.textAlign='center';
+  ctx.fillText('✦ SNAP360 ✦',w/2,h-20);
+}
+
+function drawGlam(ctx,w,h){
+  const gold='#d4af37';
+  ctx.strokeStyle=gold;ctx.lineWidth=6;
+  ctx.strokeRect(8,8,w-16,h-16);
+  ctx.strokeStyle='rgba(212,175,55,.4)';ctx.lineWidth=2;
+  ctx.strokeRect(18,18,w-36,h-36);
+  const corners=[[22,22],[w-22,22],[22,h-22],[w-22,h-22]];
+  corners.forEach(([cx,cy])=>{
+    ctx.strokeStyle=gold;ctx.lineWidth=3;
+    ctx.beginPath();ctx.moveTo(cx-12,cy);ctx.lineTo(cx,cy);ctx.lineTo(cx,cy-12);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(cx+12,cy);ctx.lineTo(cx,cy);ctx.lineTo(cx,cy+12);ctx.stroke();
+  });
+  ctx.fillStyle='rgba(0,0,0,.55)';
+  ctx.fillRect(0,h-36,w,36);
+  ctx.fillStyle=gold;
+  ctx.font='bold 12px Outfit,sans-serif';
+  ctx.textAlign='center';
+  ctx.fillText('✦ GLAM SESSION · SNAP360 ✦',w/2,h-14);
+}
+
+function drawFiesta(ctx,w,h){
+  const emoji=['🎉','🎊','⭐','🎈','💫'];
+  const t=Date.now();
+  for(let i=0;i<12;i++){
+    const x=(Math.sin(i*137.5+t*.001)*0.5+0.5)*w;
+    const y=(Math.cos(i*97.3+t*.0008)*0.5+0.5)*h;
+    ctx.font=`${14+i%4*2}px serif`;
+    ctx.globalAlpha=.8;
+    ctx.fillText(emoji[i%emoji.length],x,y);
+  }
+  ctx.globalAlpha=1;
+  ctx.fillStyle='rgba(255,159,10,.9)';
+  ctx.fillRect(0,h-40,w,40);
+  ctx.fillStyle='#000';
+  ctx.font='bold 13px Outfit,sans-serif';
+  ctx.textAlign='center';
+  ctx.fillText('🎉 FIESTA MODE · SNAP360 🎊',w/2,h-15);
+}
+
+function drawStars(ctx,w,h){
+  const t=Date.now()*.0005;
+  for(let i=0;i<20;i++){
+    const x=(i*67.3+t*30)%w, y=(i*113.7)%h;
+    const s=1+Math.sin(i+t*3)*.5;
+    ctx.fillStyle=`rgba(255,255,255,${.3+Math.sin(i+t*2)*.3})`;
+    ctx.beginPath();
+    ctx.arc(x,y,s,0,Math.PI*2);
+    ctx.fill();
+  }
+  ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=4;
+  ctx.strokeRect(10,10,w-20,h-20);
+  ctx.font='11px serif';ctx.textAlign='center';
+  ctx.fillStyle='rgba(255,255,255,.7)';
+  ctx.fillText('⭐ snap360',w/2,h-15);
+}
+
+function drawRetro(ctx,w,h){
+  ctx.strokeStyle='#f5d08a';ctx.lineWidth=8;
+  ctx.strokeRect(4,4,w-8,h-8);
+  ctx.strokeStyle='#a0522d';ctx.lineWidth=2;
+  ctx.strokeRect(14,14,w-28,h-28);
+  ctx.fillStyle='rgba(0,0,0,.6)';
+  ctx.fillRect(0,h-44,w,44);
+  ctx.fillStyle='#f5d08a';
+  ctx.font='bold 12px serif';
+  ctx.textAlign='center';
+  ctx.fillText('SNAP360 PHOTOBOOTH',w/2,h-24);
+  const now=new Date();
+  ctx.font='10px serif';ctx.fillStyle='#a0936e';
+  ctx.fillText(now.toLocaleDateString('es-MX'),w/2,h-10);
+}
+
+/* ── FRAME STRIP ── */
+function buildFrameStrip(){
+  const strip=document.getElementById('frame-strip');
+  strip.innerHTML='';
+  FRAMES.forEach((f,i)=>{
+    const item=document.createElement('div');
+    item.className='frame-item'+(i===S.frameIdx?' sel':'');
+    const fc=document.createElement('canvas');
+    fc.width=56;fc.height=56;
+    const fctx=fc.getContext('2d');
+    fctx.fillStyle='#1a1a1a';fctx.fillRect(0,0,56,56);
+    if(f.draw){ fctx.fillStyle='#222';fctx.fillRect(0,0,56,56); f.draw(fctx,56,56); }
+    else{ fctx.fillStyle='#333';fctx.fillRect(0,0,56,56); fctx.fillStyle='#888';fctx.font='20px serif';fctx.textAlign='center';fctx.fillText('🚫',28,36); }
+    item.appendChild(fc);
+    item.addEventListener('click',()=>{
+      S.frameIdx=i;
+      document.querySelectorAll('.frame-item').forEach((el,j)=>el.classList.toggle('sel',j===i));
+    });
+    strip.appendChild(item);
+  });
+}
+
+/* ── MUSIC LIST ── */
+function buildMusicList(){
+  const list=document.getElementById('music-list');
+  list.innerHTML='';
+  MUSIC.forEach((m,i)=>{
+    const item=document.createElement('div');
+    item.className='music-item'+(i===S.musicIdx?' sel':'');
+    item.innerHTML=`<div class="music-icon">${m.emoji}</div><div class="music-info"><div class="music-title">${m.title}</div><div class="music-bpm">${m.bpm}</div></div><button class="music-play">${i===S.musicIdx?'⏸':'▶'}</button>`;
+    item.addEventListener('click',()=>{
+      S.musicIdx=i;
+      document.querySelectorAll('.music-item').forEach((el,j)=>{
+        el.classList.toggle('sel',j===i);
+        el.querySelector('.music-play').textContent=j===i?'⏸':'▶';
+      });
+    });
+    list.appendChild(item);
+  });
+}
+
+/* ── SPEED ── */
+function setSpeed(el,speed,label){
+  S.speed=speed;
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));
+  el.classList.add('on');
+  document.getElementById('effect-tag').textContent=label;
+}
+
+/* ── ACTIONS ── */
+function previewFrame(){
+  const canvas=document.getElementById('vb-canvas');
+  const ctx=canvas.getContext('2d');
+  drawActiveFrame(ctx,canvas.width,canvas.height);
+}
+
+function doDownload(){
+  const rc=document.getElementById('result-canvas');
+  const link=document.createElement('a');
+  link.download='snap360-video-'+Date.now()+'.png';
+  link.href=rc.toDataURL('image/png');
+  link.click();
+}
+
+function doShare(){
+  if(navigator.share){ navigator.share({title:'Mi video Snap360 360°',text:'¡Mira mi cabina 360°! 🎬🎉'}); }
+  else{ alert('¡Listo! Comparte desde tu galería 📱'); }
+}
+</script>
